@@ -1,13 +1,13 @@
 # BOSampler
 
-**Blend-and-Optimize Sampler** — coverage sampling of convex and nonconvex constraint-based
+**Blend-and-Optimize Sampler** does coverage sampling of convex and nonconvex constraint-based
 metabolic models.
 
 Coverage samplers aim to span the support of the flux space by targeting the largest remaining gap in each
-reaction's marginal. They require solving a quadratic program to target each gap.
+reaction's marginal distribution. In their standard formulation, they require solving a quadratic program to target each gap.
 
-BOSampler is a solverless gap sampler, that make no solver calls in the convex case and minimal calls to simple linear
-programs in the nonconvex. BOSampler enables discovery of novel metabolic flux distributions by combining speed per sample of uniform samplers
+BOSampler is a solverless gap sampler, that makes no solver calls in the convex case and minimal calls to simple linear
+programs in the nonconvex case. BOSampler enables discovery of novel metabolic flux distributions by combining speed per sample of uniform samplers
 with coverage of gap samplers, which enables mapping large genome-scale models.
 
 ## Install
@@ -30,11 +30,9 @@ out["cov"]       # coverage reached
 out["traj"]      # [(step, coverage, seconds), ...]
 ```
 
-`act` is the index of active reactions (those whose FVA range is non-empty)
-and `seed` is the starting pool. The seed matters: blending can never leave
-the convex hull of the pool it starts from, so coverage is capped by that
-hull before a single sample is drawn. `fva_seed` builds the right one — the
-`2d` FVA argmin/argmax vectors, which bracket every target in every range.
+`act` is the index of active reactions (those whose FVA range is non-empty, i.e., $$ub \neq lb$$)
+and `seed` is the starting pool of the extreme solution derived from FVA. Samples are derived by blending extreme solutions. 
+Extreme solutions are obtained by running FVA (fromm cobrapy) and saving Vmin/Vmax vectors.
 
 ```python
 from bosampler import fva_seed, Interpolate, validity
